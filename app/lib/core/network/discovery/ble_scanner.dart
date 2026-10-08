@@ -7,7 +7,7 @@ import 'package:omnideck/core/network/discovery/scanner.dart';
 class BleScanner implements Scanner {
   StreamSubscription? _isScanningSubscription;
 
-  BleScanner(){
+  BleScanner() {
     _isScanningSubscription = FlutterBluePlus.isScanning.listen((isScanning) {
       _stateController.add(isScanning ? ScannerState.scanning : ScannerState.idle);
     });
@@ -17,10 +17,10 @@ class BleScanner implements Scanner {
 
   final _devicesController = StreamController<List<DiscoveredDevice>>.broadcast();
   final _stateController = StreamController<ScannerState>.broadcast();
-  
+
   @override
   Future<void> start() async {
-    try{
+    try {
       _devicesController.add([]);
       _scanResultsSubscription?.cancel();
 
@@ -35,7 +35,7 @@ class BleScanner implements Scanner {
           }
         }
 
-      _devicesController.add(mappedDevices);
+        _devicesController.add(mappedDevices);
       });
 
       FlutterBluePlus.cancelWhenScanComplete(_scanResultsSubscription!);
@@ -47,17 +47,16 @@ class BleScanner implements Scanner {
     }
   }
 
-  DiscoveredDevice? _parseDevice(ScanResult result) {
+  BleDiscoveredDevice? _parseDevice(ScanResult result) {
     try {
-      return DiscoveredDevice(
+      return BleDiscoveredDevice(
         id: result.device.remoteId.str,
         name: result.advertisementData.advName,
-        type: ConnectionType.ble,
         rssi: result.rssi,
       );
     } catch (e) {
       developer.log(
-        'Dispositivo descartado por dados inválidos: $e', 
+        'Device discarded due to invalid data: $e',
         name: 'BleScanner',
       );
       
